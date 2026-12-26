@@ -85,4 +85,5 @@ if __name__ == "__main__":
     plt.legend()
     plt.grid(True, alpha=0.3)
     plt.tight_layout()
+    plt.savefig("figures/bistability_demo.png", dpi=150)
     plt.show()
