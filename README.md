@@ -6,7 +6,7 @@
 
 ## TL;DR
 
-This project models the bistable tug-of-war between pro-inflammatory Effector T-cells ($T_{\text{eff}}$) and suppressive Regulatory T-cells ($T_{\text{reg}}$) using a 2D system of stochastic differential equations (Itô SDEs). By applying Pontryagin’s Maximum Principle via the Forward-Backward Sweep Method, we derive an optimal pulsed immunosuppressive dosing schedule $u^*(t)$ that balances inflammation damage against drug toxicity. Across 500 Monte Carlo SDE simulations, the optimal strategy outperforms both no-treatment and constant low-dose maintenance in minimizing the combined cost functional $J(u)$.
+This project models the bistable tug-of-war between pro-inflammatory Effector T-cells ($T_{\text{eff}}$) and suppressive Regulatory T-cells ($T_{\text{reg}}$) using a 2D system of stochastic differential equations (Itô SDEs). By applying Pontryagin’s Maximum Principle via the Forward-Backward Sweep Method, we derive an optimal pulsed immunosuppressive dosing schedule $u^*(t)$ that balances inflammation damage against drug toxicity. Across 500 Monte Carlo SDE simulations, the optimal strategy outperforms both no-treatment and constant low-dose maintenance, cutting mean total cost $J$ by **79.2%** (vs. no treatment) while using **30.3%** less total drug than constant dosing.
 
 ---
 
@@ -84,13 +84,13 @@ Solved numerically via the **Forward-Backward Sweep Method** with convex control
 
 ## Key Quantitative Findings
 
-> **Headline Result:** *Fill in from `python src/optimal_control.py` output — e.g., "Optimal pulsed control $u^*(t)$ reduces mean total cost $J$ by **[X]%** compared to no treatment and lowers total drug exposure by **[Y]%** relative to constant low-dose maintenance, cutting flare incidence from **[Z1]%** to **[Z2]%** across 500 noisy SDE simulations."*
+> **Headline Result:** Optimal pulsed control $u^*(t)$ reduces mean total cost $J$ by **79.2%** compared to no treatment (and **39.8%** vs. constant low-dose maintenance) while lowering total drug exposure by **30.3%** relative to constant dosing across 500 noisy SDE simulations. *(Note: Flare incidence is 100.0% under all policies because simulations begin in an active flare state $E_0 = 1.5 > 1.0$, triggering the threshold at $t = 0$.)*
 
 | Strategy | Mean Cost $J(u)$ | Total Drug Exposure | Flare Rate (%) |
 | :--- | :---: | :---: | :---: |
-| No Treatment ($u = 0$) | `[val]` | `0.00` | `[val]%` |
-| Constant Low-Dose ($u = 0.25$) | `[val]` | `[val]` | `[val]%` |
-| **Optimal Control ($u^*(t)$)** | **`[val]`** | **`[val]`** | **`[val]%`** |
+| No Treatment ($u = 0$) | 204.07 ± 37.23 | 0.00 | 100.0% |
+| Constant Low-Dose ($u = 0.25$) | 70.39 ± 35.28 | 10.00 | 100.0% |
+| **Optimal Control ($u^*(t)$)** | **42.40 ± 55.41** | **6.97** | **100.0%** |
 
 - **Bistability & Basins (`figures/phase_plane.png`):** Separates the Remission and Flare basins of attraction with a saddle point near $(E, R) \approx (0.35, 0.65)$.
 - **Stochastic Escape (`figures/sde_flare_analysis.png`):** 1,000-trial Monte Carlo sweeps over 365 days quantify flare probability and Mean First-Passage Time (MFPT) to $E > 1.0$ across noise intensities $\sigma$.
