@@ -85,5 +85,7 @@ if __name__ == "__main__":
     plt.legend()
     plt.grid(True, alpha=0.3)
     plt.tight_layout()
-    plt.savefig("figures/bistability_demo.png", dpi=150)
+    output_dir = Path(__file__).resolve().parent.parent / "figures"
+    output_dir.mkdir(parents=True, exist_ok=True)
+    plt.savefig(output_dir / "bistability_demo.png", dpi=150)
     plt.show()
