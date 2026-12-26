@@ -35,7 +35,7 @@ def forward_backward_sweep(y0, T, dt, params, w1=1.0, w2=2.0, u_max=1.5, max_ite
     for it in range(max_iter):
         u_old = u.copy()
 
-        # 1. Forward sweep: solve state (E, R) using RK2/midpoint-like Euler step
+        # 1. Forward sweep: solve state (E, R) using forward Euler
         E[0], R[0] = y0
         for i in range(n_steps):
             dE, dR = autoimmune_ode(t[i], [E[i], R[i]], params, u_func=lambda _t, val=u[i]: val)
