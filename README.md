@@ -92,7 +92,7 @@ Solved numerically via the **Forward-Backward Sweep Method** with convex control
 | :--- | :---: | :---: | :---: |
 | No Treatment ($u = 0$) | 204.07 ± 37.23 | 0.00 | 100.0% |
 | Constant Low-Dose ($u = 0.25$) | 70.39 ± 35.28 | 10.00 | 100.0% |
-| **Optimal Control** ($u^*(t)$) | **42.40 ± 55.41** | **6.97** | **100.0%** |
+| **Optimal Control** ($`u^*(t)`$) | **42.40 ± 55.41** | **6.97** | **100.0%** |
 
 - **Bistability & Basins (`figures/phase_plane.png`):** Separates the Remission and Flare basins of attraction with a saddle point near $(E, R) \approx (0.35, 0.65)$.
 - **Stochastic Escape (`figures/sde_flare_analysis.png`):** 1,000-trial Monte Carlo sweeps over 365 days quantify flare probability and Mean First-Passage Time (MFPT) to $E > 1.0$ across noise intensities $\sigma$.
