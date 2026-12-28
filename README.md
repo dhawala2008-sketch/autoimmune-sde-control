@@ -6,15 +6,17 @@
 
 ## TL;DR
 
-This project models the bistable tug-of-war between pro-inflammatory Effector T-cells ($T_{\text{eff}}$) and suppressive Regulatory T-cells ($T_{\text{reg}}$) using a 2D system of stochastic differential equations (Itô SDEs). By applying Pontryagin’s Maximum Principle via the Forward-Backward Sweep Method, we derive an optimal pulsed immunosuppressive dosing schedule $u^*(t)$ that balances inflammation damage against drug toxicity. Across 500 Monte Carlo SDE simulations, the optimal strategy outperforms both no-treatment and constant low-dose maintenance, cutting mean total cost $J$ by **79.2%** (vs. no treatment) while using **30.3%** less total drug than constant dosing.
+This project models the balance between immune-attacking Effector T-cells ($T_{\text{eff}}$) and immune-calming Regulatory T-cells ($T_{\text{reg}}$). Because the system is **bistable** (it tends to lock into either a healthy state or a chronic inflammation state), we represent it using 2D **Itô stochastic differential equations**—math that tracks how both cell types change over time while accounting for biological randomness.
+
+To find the best treatment, we use **Pontryagin’s Maximum Principle** (an optimization method for finding the best control over time) solved via the Forward-Backward Sweep Method. This gives us an optimal **pulsed dosing schedule**, $u^*(t)$, that delivers the drug in strategic bursts rather than all at once, balancing tissue inflammation against drug side effects. Across 500 randomized (Monte Carlo) simulations, this pulsed strategy outperforms both doing nothing and giving a constant low dose—cutting the overall penalty cost $J$ by **79.2%** (compared to no treatment) while using **30.3%** less total drug than constant dosing.
 
 ---
 
 ## Biological Motivation
 
-Autoimmune diseases such as Systemic Lupus Erythematosus (SLE), Multiple Sclerosis (MS), and Rheumatoid Arthritis (RA) are driven by a breakdown in immune tolerance—specifically, an imbalance between **Effector T-cells ($E$)**, which attack host tissue, and **Regulatory T-cells ($R$)**, which actively suppress that response.
+Autoimmune diseases such as Systemic Lupus Erythematosus (SLE), Multiple Sclerosis (MS), and Rheumatoid Arthritis (RA) are driven by a breakdown in immune tolerance—specifically, an imbalance between **Effector T-cells** ($E$), which attack host tissue, and **Regulatory T-cells** ($R$), which actively suppress that response.
 
-Clinically, patients often experience alternating periods of **remission** and sudden **flares**. In dynamical systems terms, this reflects **bistability**: a healthy low-$E$ equilibrium and a self-sustaining high-$E$ equilibrium separated by a tipping point (saddle point). Random biological perturbations—such as viral infections, stress, or cytokine noise—can stochastically kick a patient’s immune state across this separatrix into a flare, even without any deterministic change in baseline health.
+Clinically, patients often experience alternating periods of **remission** and sudden **flares**. In dynamical systems terms, this reflects **bistability**: a healthy low $E$ equilibrium and a self-sustaining high $E$ equilibrium separated by a tipping point (saddle point). Random biological perturbations—such as viral infections, stress, or cytokine noise—can stochastically kick a patient’s immune state across this separatrix into a flare, even without any deterministic change in baseline health.
 
 ---
 
@@ -63,7 +65,7 @@ H &= w_1 E^2 + w_2 u^2 \\
 \end{aligned}
 $$
 
-**Adjoint (Costate) Equations** with transversality conditions $\lambda_E(T) = 0, \; \lambda_R(T) = 0$:
+**Adjoint (Costate) Equations** with transversality conditions $\lambda_E(T) = 0$ and $\lambda_R(T) = 0$:
 
 $$
 \begin{aligned}
@@ -72,7 +74,7 @@ $$
 \end{aligned}
 $$
 
-**Optimality Condition** ($\frac{\partial H}{\partial u} = 0$):
+**Optimality Condition** ($\partial H / \partial u = 0$):
 
 $$
 u^*(t) = \text{clip}\!\left(\frac{\lambda_E(t) E(t)}{2 w_2}, \; 0, \; u_{\max}\right)
@@ -84,17 +86,17 @@ Solved numerically via the **Forward-Backward Sweep Method** with convex control
 
 ## Key Quantitative Findings
 
-> **Headline Result:** Optimal pulsed control $u^*(t)$ reduces mean total cost $J$ by **79.2%** compared to no treatment (and **39.8%** vs. constant low-dose maintenance) while lowering total drug exposure by **30.3%** relative to constant dosing across 500 noisy SDE simulations. *(Note: Flare incidence is 100.0% under all policies because simulations begin in an active flare state $E_0 = 1.5 > 1.0$, triggering the threshold at $t = 0$.)*
+> **Headline Result:** Optimal pulsed control $u^*(t)$ reduces mean total cost $J$ by **79.2%** compared to no treatment (and **39.8%** vs. constant low-dose maintenance) while lowering total drug exposure by **30.3%** relative to constant dosing across 500 noisy SDE simulations. <em>(Note: Flare incidence is 100.0% under all policies because simulations begin in an active flare state E_0 = 1.5 > 1.0, triggering the threshold at t = 0.)</em>
 
 | Strategy | Mean Cost $J(u)$ | Total Drug Exposure | Flare Rate (%) |
 | :--- | :---: | :---: | :---: |
 | No Treatment ($u = 0$) | 204.07 ± 37.23 | 0.00 | 100.0% |
 | Constant Low-Dose ($u = 0.25$) | 70.39 ± 35.28 | 10.00 | 100.0% |
-| **Optimal Control ($u^*(t)$)** | **42.40 ± 55.41** | **6.97** | **100.0%** |
+| **Optimal Control** ($u^*(t)$) | **42.40 ± 55.41** | **6.97** | **100.0%** |
 
 - **Bistability & Basins (`figures/phase_plane.png`):** Separates the Remission and Flare basins of attraction with a saddle point near $(E, R) \approx (0.35, 0.65)$.
 - **Stochastic Escape (`figures/sde_flare_analysis.png`):** 1,000-trial Monte Carlo sweeps over 365 days quantify flare probability and Mean First-Passage Time (MFPT) to $E > 1.0$ across noise intensities $\sigma$.
-- **Treg Sensitivity (`figures/sensitivity_beta.png`):** Varying Treg suppression $\beta$ by $\pm 20\%$ directly expands or shrinks the Remission basin, illustrating how defective $T_{\text{reg}}$ function predisposes patients to relapse.
+- **Treg Sensitivity (`figures/sensitivity_beta.png`):** Varying Treg suppression $\beta$ by ±20% directly expands or shrinks the Remission basin, illustrating how defective $T_{\text{reg}}$ function predisposes patients to relapse.
 
 ---
 
@@ -103,7 +105,7 @@ Solved numerically via the **Forward-Backward Sweep Method** with convex control
 To remain scientifically honest, this 2D framework intentionally abstracts away several key aspects of real immunology and pharmacology:
 
 - **Spatial structure:** Assumes a well-mixed compartment, omitting lymph node trafficking, tissue-specific microenvironments, and immune cell migration.
-- **Cellular & cytokine complexity:** Collapses dozens of interacting immune subsets (e.g., B-cells, Th17, macrophages) and cytokine signaling cascades (IL-2, IL-6, TNF-$\alpha$, IFN-$\gamma$) into two effective populations.
+- **Cellular & cytokine complexity:** Collapses dozens of interacting immune subsets (e.g., B-cells, Th17, macrophages) and cytokine signaling cascades (IL-2, IL-6, TNF-α, IFN-γ) into two effective populations.
 - **PK/PD dynamics:** Treats drug dosing $u(t)$ as instantaneous suppression, ignoring pharmacokinetic absorption/clearance half-lives, pharmacodynamic receptor binding delays, and cumulative toxicity thresholds.
 - **Open-loop control:** The optimal profile $u^*(t)$ is computed on the deterministic ODE; a real-world clinical controller would use **closed-loop feedback** (e.g., Stochastic MPC / HJB equation) responding to observed biomarkers in real time.
 
@@ -115,18 +117,11 @@ To remain scientifically honest, this 2D framework intentionally abstracts away 
 - `src/phase_plane.py` — Nullclines, vector field, trajectories, and basins of attraction
 - `src/sde.py` — From-scratch Euler–Maruyama Itô SDE solver & Monte Carlo analysis
 - `src/optimal_control.py` — Forward-Backward Sweep Method & 500-run SDE benchmark
-- `src/sensitivity.py` — $\pm 20\%$ Treg suppression ($\beta$) basin sensitivity analysis
+- `src/sensitivity.py` — ±20% Treg suppression ($\beta$) basin sensitivity analysis
 - `src/test_models.py` — `pytest` suite verifying non-negativity (ODE & SDE), Euler–Maruyama convergence to the ODE at $\sigma = 0$, and drug efficacy
 - `figures/` — All generated publication-style figures
 
 ## How to Run
 
 ```bash
-pip install numpy scipy matplotlib pytest
-
-python src/model.py
-python src/phase_plane.py
-python src/sde.py
-python src/optimal_control.py
-python src/sensitivity.py
-python -m pytest -v
+pip install numpy scipy matplotlib
