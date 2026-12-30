@@ -62,8 +62,17 @@ def test_drug_control_reduces_effector_cells():
     assert sol_drug.y[0, -1] < sol_no_drug.y[0, -1]
 
 
+def test_bistability():
+    """Same parameters, different starting E: remission vs. flare."""
+    low = simulate_system([0.1, 0.4], (0, 200), BASE_PARAMS)
+    high = simulate_system([1.5, 0.4], (0, 200), BASE_PARAMS)
+    assert low.y[0, -1] < 0.01   # remission
+    assert high.y[0, -1] > 1.5   # flare
+
+
 if __name__ == "__main__":
     tests = [
+        test_bistability,
         test_ode_non_negative,
         test_sde_non_negative,
         test_euler_maruyama_converges_to_ode_zero_noise,
