@@ -38,47 +38,47 @@ The Hill-type auto-activation term drives positive feedback in $E$, creating bis
 ### 2. Stochastic Extension (Itô SDE)
 To capture random environmental and immune fluctuations, the deterministic drift is coupled with multiplicative noise and a small additive floor ($\sigma_{\text{add}}$) that prevents permanent trapping at $E = 0$:
 
-$$
+```math
 dE = f_E(E, R)\,dt + \left(\sigma_E E + \sigma_{\text{add}}\right) dW_t^{(1)}
-$$
+```
 
-$$
+```math
 dR = f_R(E, R)\,dt + \left(\sigma_R R + \sigma_{\text{add}}\right) dW_t^{(2)}
-$$
+```
 
 Integrated from scratch in NumPy using the **Euler–Maruyama** scheme with non-negativity clamping.
 
 ### 3. Optimal Drug Dosing Control (Pontryagin’s Maximum Principle)
 Over treatment horizon $[0, T]$, we minimize a quadratic cost functional balancing tissue damage ($E^2$) against drug toxicity/cost ($u^2$):
 
-$$
+```math
 J(u) = \int_0^T \left( w_1 E(t)^2 + w_2 u(t)^2 \right) dt, \quad 0 \le u(t) \le u_{\max}
-$$
+```
 
 **Hamiltonian:**
 
-$$
+```math
 \begin{aligned}
 H &= w_1 E^2 + w_2 u^2 \\
   &\quad + \lambda_E \left( \frac{r_E E^2}{K_E^2 + E^2} - \beta E R - d_E E - u E \right) \\
   &\quad + \lambda_R \left( s_R + \alpha \frac{E}{K_R + E} - d_R R \right)
 \end{aligned}
-$$
+```
 
 **Adjoint (Costate) Equations** with transversality conditions $\lambda_E(T) = 0$ and $\lambda_R(T) = 0$:
 
-$$
+```math
 \begin{aligned}
 \frac{d\lambda_E}{dt} &= -2 w_1 E - \lambda_E \left( \frac{2 r_E K_E^2 E}{(K_E^2 + E^2)^2} - \beta R - d_E - u \right) - \lambda_R \left( \frac{\alpha K_R}{(K_R + E)^2} \right) \\
 \frac{d\lambda_R}{dt} &= \lambda_E \beta E + \lambda_R d_R
 \end{aligned}
-$$
+```
 
 **Optimality Condition** ($\partial H / \partial u = 0$):
 
-$$
+```math
 u^*(t) = \text{clip}\!\left(\frac{\lambda_E(t) E(t)}{2 w_2}, \; 0, \; u_{\max}\right)
-$$
+```
 
 Solved numerically via the **Forward-Backward Sweep Method** with convex control relaxation.
 
